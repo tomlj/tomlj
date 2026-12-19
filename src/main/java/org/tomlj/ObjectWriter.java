@@ -440,8 +440,16 @@ final class ObjectWriter {
       return value -> value;
     }
     if (raw == float.class || raw == Float.class) {
-      // The float's shortest decimal, so 0.1f is written as 0.1 rather than as the double nearest to it
-      return value -> Double.parseDouble(value.toString());
+      return value -> {
+        float f = (Float) value;
+        if (Math.abs(f) == Float.MAX_VALUE) {
+          // Float.toString gives 3.4028235E38, just outside the range the binder accepts. The next lower
+          // decimal of the same length is within range and still rounds to Float.MAX_VALUE.
+          return Math.copySign(3.4028234E38, f);
+        }
+        // The float's shortest decimal, so 0.1f is written as 0.1 rather than as the double nearest to it
+        return Double.parseDouble(value.toString());
+      };
     }
     if (raw == char.class || raw == Character.class) {
       return String::valueOf;
