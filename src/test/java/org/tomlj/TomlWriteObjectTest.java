@@ -143,6 +143,16 @@ class TomlWriteObjectTest {
     assertEquals(When.ON_SUCCESS, back.when());
   }
 
+  record Limits(float lower, Float upper) {}
+
+  @Test
+  void writesTheLargestFiniteFloatsSoTheyBindBack() {
+    Limits limits = new Limits(-Float.MAX_VALUE, Float.MAX_VALUE);
+    String toml = Toml.toToml(limits);
+    assertEquals("lower = -3.4028234E38\nupper = 3.4028234E38\n", toml);
+    assertEquals(limits, Toml.parseAs(toml, Limits.class));
+  }
+
   enum Trigger {
     @TomlName("always")
     RUN_ALWAYS, ON_SUCCESS
