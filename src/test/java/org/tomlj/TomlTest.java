@@ -947,6 +947,18 @@ class TomlTest {
     // @formatter:on
   }
 
+  @Test
+  void shouldKeepKeyValuesThatFollowManySyntaxErrors() {
+    int count = 1_000;
+    StringBuilder input = new StringBuilder("@\n".repeat(count));
+    for (int i = 0; i < count; i++) {
+      input.append('k').append(i).append("=1\n");
+    }
+    TomlParseResult result = Toml.parse(input.toString());
+    assertEquals(count, result.errors().size());
+    assertEquals(count, result.size());
+  }
+
   @ParameterizedTest
   @MethodSource("errorCaseSupplier")
   void shouldHandleParseErrors(String input, int line, int column, String expected) {
